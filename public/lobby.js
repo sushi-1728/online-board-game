@@ -10,6 +10,7 @@ document.getElementById("status");
 // ========================================
 
 socket.addEventListener("open", () => {
+  console.log("サーバーに接続しました");
   statusDisplay.textContent = "サーバーに接続しました";
 });
 

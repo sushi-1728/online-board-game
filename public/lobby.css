@@ -48,7 +48,6 @@ input {
 
 button {
   background-color: #dee;
-  border: none;
   transform: translate(0, -.5vmin);
   border: solid .5vmin #cdd;
   box-shadow: 0 1vmin 0 #cdd, 0 1vmin 2vmin #0002;

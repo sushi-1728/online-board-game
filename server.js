@@ -149,7 +149,7 @@ class Room {
 }
 
 function generateRoomId() {
-  const chars = "0123456789abcdefghijklmnopqrstuvwxyz";
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   let id = "";
   for (let i = 0; i < 4; i++)
@@ -169,6 +169,12 @@ function createRoom() {
 
 function joinRoom(room, socket) {
   const player = room.addPlayer(socket);
+  console.log(
+    "addPlayer:",
+    player,
+    "players:",
+    room.players.size
+  );
   if (player === null) return false;
 
   socket.room = room;
@@ -201,6 +207,11 @@ function handleMessage(socket, message) {
 
   if (message.type === "join_room") {
     const room = rooms.get(message.roomId);
+
+    console.log(
+      "join_room:", message.roomId,
+      "players:", room.players.size
+    );
 
     if (!room) {
       socket.send(JSON.stringify(

@@ -44,6 +44,8 @@ socket.addEventListener("message", (event) => {
 
   // 部屋に参加できた
   if (message.type === "room_joined") {
+    console.log(`部屋${message.roomId}に参加しました`);
+    
     myPlayer = message.player;
     statusDisplay.textContent = "";
     roomDisplay.textContent = message.roomId;

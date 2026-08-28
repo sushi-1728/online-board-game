@@ -65,17 +65,13 @@ document
 		document
 			.getElementById("roomId")
 			.value
-			.trim();
+			.trim()
+      .toUpperCase();
 
 	if (roomId.length !== 4) {
 		statusDisplay.textContent ="4文字の部屋IDを入力してください";
 		return;
 	}
 
-	socket.send(
-		JSON.stringify({
-			type: "join_room",
-			roomId: roomId,
-		})
-	);
+  location.href = `/game/?room=${encodeURIComponent(roomId)}`;
 });

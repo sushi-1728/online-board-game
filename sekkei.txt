@@ -1,0 +1,9 @@
+クライアント:
+  部屋の作成、参加:
+    public/index.html
+    public/lobby.js
+  
+  ゲーム:
+    public/index.html
+    public/game.js
+    public/game.css

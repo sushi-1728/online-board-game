@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/game/game.css">
+    <title>○×ゲーム - ゲーム</title>
+  </head>
+  
+  <body>
+    <div id="mainDiv">
+      <h1>○×ゲーム</h1>
+
+      <hr>
+
+      <p id="status">接続中...</p>
+      <p class="game">部屋: <span id="room" title="クリックでコピー" onclick="navigator.clipboard.writeText(document.getElementById('room').textContent)"></span></p>
+      <p class="game" id="turn"></p>
+
+      <hr>
+
+      <div id="board"></div>
+    </div>
+    
+    <script src="/game/game.js"></script>
+  </body>
+</html>

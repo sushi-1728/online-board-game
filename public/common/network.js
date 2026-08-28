@@ -47,6 +47,10 @@ function handleMessage(message) {
 // ========================================
 
 // メッセージの送信
-function sendMessage(socket, type, data = {}) {
-  socket.send(JSON.stringify({type, ...data}));
+function sendMessage(type, data = {}) {
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ type, ...data }));
+  } else {
+    console.error("WebSocketが接続されていません");
+  }
 }

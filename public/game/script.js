@@ -9,16 +9,8 @@ const roomDisplay = document.getElementById("room");
 const turnDisplay = document.getElementById("turn");
 const board = document.getElementById("board");
 
+// プレイヤー番号
 let myPlayer = null;
-
-// ========================================
-// Room ID確認
-// ========================================
-
-if (!roomId) {
-  statusDisplay.textContent = "部屋IDが指定されていません";
-  throw new Error("Room ID is missing");
-}
 
 // ========================================
 // メッセージの受信
@@ -33,7 +25,18 @@ const messageHandlers = new Map([
 
 function handleConnected(message) {
   statusDisplay.textContent = "サーバーに接続しました";
-  sendMessage(socket, "join_room", {roomId});
+
+  const action = params.get("action");
+  const roomId = params.get("room");
+
+  if (action === "create") {
+    sendMessage("create_room");
+  } else if (roomId) {
+    sendMessage("join_room", { roomId });
+  } else {
+    statusDisplay.textContent = "部屋IDが指定されていません";
+    throw new Error("Room ID is missing");
+  }
 }
 
 function handleError(message) {
@@ -63,29 +66,22 @@ function handleState(message) {
 function updateBoard(state) {
   board.innerHTML = "";
 
+  const isMyTurn = state.turn === myPlayer;
+
   for (let y = 0; y < 3; y++) {
     for (let x = 0; x < 3; x++) {
       const cell = document.createElement("button");
-
       cell.classList.add("cell");
 
       const value = state.board[y][x];
-      if (value === 1) {
-        cell.textContent = "○";
-      } else if (value === 2) {
-        cell.textContent = "×";
-      }
+      if (value === 1) cell.textContent = "○";
+      if (value === 2) cell.textContent = "×";
+      if (value !== 0 || !isMyTurn || state.turn === null) cell.disabled = true;
 
       if (state.winningCell[y][x]) cell.classList.add("winning");
 
       cell.addEventListener("click", () => {
-        socket.send(JSON.stringify(
-          {
-            type: "place",
-            x: x,
-            y: y
-          }
-        ));
+        sendMessage("place", { x, y });
       });
 
       board.appendChild(cell);

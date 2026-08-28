@@ -17,7 +17,7 @@ const messageHandlers = new Map([
   ["room_joined", handleRoomJoined],
 ]);
 
-function handleConnected(message) {
+function handleConnected() {
   statusDisplay.textContent = "サーバーに接続しました";
 }
 
@@ -34,28 +34,20 @@ function handleRoomJoined(message) {
 }
 
 // ========================================
-// 部屋を作る
+// ボタンのクリックイベント
 // ========================================
 
+// 部屋の作成
 createRoomButton.addEventListener("click", () => {
-  socket.send(JSON.stringify(
-    {
-      type: "create_room"
-    }
-  ));
+  location.href = "/game/?action=create";
 });
 
-// ========================================
-// 部屋に参加
-// ========================================
-
+// 部屋への参加
 joinRoomButton.addEventListener("click", () => {
-	const roomId = roomIdInput.value.trim().toUpperCase();
-
-	if (roomId.length !== 4) {
-		statusDisplay.textContent ="4文字の部屋IDを入力してください";
-		return;
-	}
-
+  const roomId = roomIdInput.value.trim().toUpperCase();
+  if (roomId.length !== 4) {
+    statusDisplay.textContent = "4文字の部屋IDを入力してください";
+    return;
+  }
   location.href = `/game/?room=${encodeURIComponent(roomId)}`;
 });

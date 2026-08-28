@@ -5,7 +5,6 @@ const WebSocket = require("ws");
 const { type } = require("os");
 const Game = require("./game");
 
-
 // ========================================
 // HTTPサーバー
 // ========================================
@@ -21,18 +20,17 @@ const server = http.createServer((req, res) => {
   let filePath;
 
   switch (url.pathname) {
-    case "/":
-      filePath = path.join(__dirname, "public", "index.html"); break;
-    case "/lobby.js":
-      filePath = path.join(__dirname, "public", "lobby.js"); break;
-    case "/lobby.css":
-      filePath = path.join(__dirname, "public", "lobby.css"); break;
-    case "/game/":
-      filePath = path.join(__dirname, "public", "game", "index.html"); break;
-    case "/game/game.js":
-      filePath = path.join(__dirname, "public", "game", "game.js"); break;
-    case "/game/game.css":
-      filePath = path.join(__dirname, "public", "game", "game.css"); break;
+    case "/"                  : filePath = path.join(__dirname, "public", "lobby", "index.html");  break;
+    case "/lobby/"            : filePath = path.join(__dirname, "public", "lobby", "index.html");  break;
+    case "/lobby/index.html"  : filePath = path.join(__dirname, "public", "lobby", "index.html");  break;
+    case "/lobby/script.js"   : filePath = path.join(__dirname, "public", "lobby", "script.js");   break;
+    case "/lobby/style.css"   : filePath = path.join(__dirname, "public", "lobby", "style.css");   break;
+    case "/game/"             : filePath = path.join(__dirname, "public", "game", "index.html");   break;
+    case "/game/index.html"   : filePath = path.join(__dirname, "public", "game", "index.html");   break;
+    case "/game/script.js"    : filePath = path.join(__dirname, "public", "game", "script.js");    break;
+    case "/game/style.css"    : filePath = path.join(__dirname, "public", "game", "style.css");    break;
+    case "/common/network.js" : filePath = path.join(__dirname, "public", "common", "network.js"); break;
+    
     default:
       res.writeHead(404);
       res.end("Not Found");
@@ -67,7 +65,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-
 // ========================================
 // WebSocket
 // ========================================
@@ -81,14 +78,12 @@ wss.on("connection", (socket) => {
 
   socket.on("message", (data) => {
     let message;
-
     try {
       message = JSON.parse(data);
     } catch {
-      console.log("不正なJSON");
+      console.log("不正なJSONを受信しました");
       return;
     }
-
     if (typeof message !== "object" || message === null) return;
     
     handleMessage(socket, message);
@@ -110,7 +105,6 @@ wss.on("connection", (socket) => {
     }
   });
 });
-
 
 // ========================================
 // ルームに関する処理
@@ -183,112 +177,94 @@ function joinRoom(room, socket) {
   return true;
 }
 
-
 // ========================================
 // メッセージの受信
 // ========================================
 
+// メッセージの受信
 function handleMessage(socket, message) {
+  const handler = messageHandlers.get(message.type);
 
-  if (message.type === "create_room") {
-    const room = createRoom();
-
-    socket.send(JSON.stringify(
-      {
-        type: "room_created",
-        roomId: room.id,
-      }
-    ));
-
-    broadcastState(room);
-    
-    return;
-  }
-
-  if (message.type === "join_room") {
-    const room = rooms.get(message.roomId);
-
-    console.log(
-      "join_room:", message.roomId,
-      "players:", room.players.size
-    );
-
-    if (!room) {
-      socket.send(JSON.stringify(
-        {
-          type: "error",
-          message: `部屋${message.roomId}は存在しません`,
-        }
-      ));
-
-      return;
-    }
-
-    if (!joinRoom(room, socket)) {
-      socket.send(
-        JSON.stringify({
-          type: "error",
-          message: `部屋${message.roomId}は満員です`,
-        })
-      );
-
-      return;
-    }
-
-    socket.send(JSON.stringify(
-      {
-        type: "room_joined",
-        roomId: room.id,
-        player: socket.player,
-      }
-    ));
-
-    broadcastState(room);
-
-    return;
-  }
-
-  if (message.type === "place") {
-    const room = socket.room;
-
-    if (!room) return;
-
-    const success = room.game.place(
-      socket.player,
-      message.x,
-      message.y,
-    );
-
-    if (success) broadcastState(room);
-
-    return;
+  if (handler) {
+    handler(socket, message);
+  } else {
+    sendError(socket, "不明なメッセージのタイプです");
   }
 }
 
+// メッセージの種類ごとのハンドラ
+const messageHandlers = new Map([
+  ["create_room", handleCreateRoom],
+  ["join_room", handleJoinRoom],
+  ["place", handlePlace],
+]);
+
+// 部屋の作成
+function handleCreateRoom(socket, message) {
+  const room = createRoom();
+
+  sendMessage(socket, "room_created", {roomId: room.id});
+
+  broadcastState(room);
+}
+
+// 部屋への参加
+function handleJoinRoom(socket, message) {
+  const room = rooms.get(message.roomId);
+
+  if (!room) {
+    sendError(socket, `部屋${message.roomId}は存在しません`);
+    return;
+  }
+
+  if (!joinRoom(room, socket)) {
+    sendError(socket, `部屋${message.roomId}は満員です`);
+    return;
+  }
+
+  sendMessage(socket, "room_joined", {
+    roomId: room.id,
+    player: socket.player,
+  });
+
+  broadcastState(room);
+}
+
+// 駒の配置
+function handlePlace(socket, message) {
+  const room = socket.room;
+  
+  if (!room) return;
+
+  const success = room.game.place(
+    socket.player,
+    message.x,
+    message.y,
+  );
+
+  if (success) broadcastState(room);
+}
 
 // ========================================
 // メッセージの送信
 // ========================================
 
-// 状態の送信
-function sendState(socket, message) {
-  socket.send(
-    JSON.stringify(message)
-  );
+// メッセージの送信
+function sendMessage(socket, type, data = {}) {
+  socket.send(JSON.stringify({type, ...data}));
+}
+
+// エラーの送信
+function sendError(socket, message) {
+  sendMessage(socket, "error", {message});
 }
 
 // 状態を全員へ送信
 function broadcastState(room) {
-  const message = {
-    type: "state",
-    ...room.game.getState(),
-  }
-
   for (const socket of room.players.keys())
     if (socket.readyState === WebSocket.OPEN)
-      sendState(socket, message);
+      sendMessage(socket, "state", room.game.getState());
 }
-
 
 // ========================================
 // サーバー起動

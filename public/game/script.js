@@ -1,10 +1,9 @@
-const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-const socket = new WebSocket(`${protocol}//${location.host}`);
 
-
+// パラメータの取得
 const params = new URLSearchParams(location.search);
 const roomId = params.get("room");
 
+// 要素の取得
 const statusDisplay = document.getElementById("status");
 const roomDisplay = document.getElementById("room");
 const turnDisplay = document.getElementById("turn");
@@ -22,52 +21,40 @@ if (!roomId) {
 }
 
 // ========================================
-// 接続
+// メッセージの受信
 // ========================================
 
-socket.addEventListener("open", () => {
-  // ゲーム画面に来たらこの部屋への参加を要求する
-  socket.send(JSON.stringify(
-    {
-      type: "join_room",
-      roomId: roomId
-    }
-  ));
-});
+const messageHandlers = new Map([
+  ["connected", handleConnected],
+  ["error", handleError],
+  ["room_joined", handleRoomJoined],
+  ["state", handleState],
+]);
 
-// ========================================
-// メッセージ受信
-// ========================================
+function handleConnected(message) {
+  statusDisplay.textContent = "サーバーに接続しました";
+  sendMessage(socket, "join_room", {roomId});
+}
 
-socket.addEventListener("message", (event) => {
-  const message = JSON.parse(event.data);
+function handleError(message) {
+  statusDisplay.textContent = message.message;
+}
 
-  // 部屋に参加できた
-  if (message.type === "room_joined") {
-    console.log(`部屋${message.roomId}に参加しました`);
-    
-    myPlayer = message.player;
-    statusDisplay.textContent = "";
-    roomDisplay.textContent = message.roomId;
+function handleRoomJoined(message) {
+  console.log(`部屋${message.roomId}に参加しました`);
+  
+  myPlayer = message.player;
+  statusDisplay.textContent = "";
+  roomDisplay.textContent = message.roomId;
 
-    document.querySelectorAll(".game").forEach((element) => {
-      element.style.display = "block";
-    })
-    return;
-  }
+  document.querySelectorAll(".game").forEach((element) => {
+    element.style.display = "block";
+  })
+}
 
-  // ゲーム状態
-  if (message.type === "state") {
-    updateBoard(message);
-    return;
-  }
-
-  // エラー
-  if (message.type === "error") {
-    statusDisplay.textContent = message.message;
-    return;
-  }
-});
+function handleState(message) {
+  updateBoard(message);
+}
 
 // ========================================
 // 盤面更新

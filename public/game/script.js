@@ -9,6 +9,9 @@ const roomDisplay = document.getElementById("room");
 const turnDisplay = document.getElementById("turn");
 const board = document.getElementById("board");
 const backButton = document.getElementById("back");
+const helpButton = document.getElementById("help");
+const helpDiv = document.getElementById("helpDiv");
+const closeHelpButton = document.getElementById("closeHelp");
 
 // プレイヤー番号
 let myPlayer = null;
@@ -71,6 +74,8 @@ function handleState(message) {
 // 盤面更新
 // ========================================
 
+let selectedCell = null;
+
 function updateBoard(state) {
   board.innerHTML = "";
 
@@ -84,13 +89,38 @@ function updateBoard(state) {
       const value = state.board[y][x];
       if (value === 1) cell.textContent = "○";
       if (value === 2) cell.textContent = "×";
-      if (value !== 0 || !isMyTurn || state.turn === null) cell.disabled = true;
 
       if (state.winningCell[y][x]) cell.classList.add("winning");
 
-      cell.addEventListener("click", () => {
-        sendMessage("place", { x, y });
-      });
+      if (isMyTurn && (value === 0 || value === myPlayer)) {
+        cell.addEventListener("click", () => {
+          if (value === 0) {
+            if (selectedCell) {
+              sendMessage("move", {
+                fromX: selectedCell.x,
+                fromY: selectedCell.y,
+                toX: x,
+                toY: y,
+              });
+
+              selectedCell = null;
+              cell.classList.remove("selected");
+            } else {
+              sendMessage("place", { x, y });
+            }
+          } else if (value === myPlayer) {
+            if (selectedCell && selectedCell.x === x && selectedCell.y === y) {
+              selectedCell = null;
+              cell.classList.remove("selected");
+            } else {
+              selectedCell = { x, y };
+              cell.classList.add("selected");
+            }
+          }
+        });
+      }
+
+
 
       board.appendChild(cell);
     }
@@ -107,14 +137,38 @@ function updateBoard(state) {
       turnDisplay.textContent = "相手の勝利！";
     }
   } else {
-    if (state.turn === myPlayer) {
-      turnDisplay.textContent = "あなたのターン";
-    } else {
-      turnDisplay.textContent = "相手のターン";
+    if (myPlayer === 1) {
+      if (state.turn === 1) {
+        turnDisplay.textContent = "あなた(○)のターン";
+      } else if (state.turn === 2) {
+        turnDisplay.textContent = "相手(×)のターン";
+      }
+    } else if (myPlayer === 2) {
+      if (state.turn === 1) {
+        turnDisplay.textContent = "相手(○)のターン";
+      } else if (state.turn === 2) {
+        turnDisplay.textContent = "あなた(×)のターン";
+      }
     }
   }
 }
 
+// ========================================
+// ボタンのクリックイベント
+// ========================================
+
 backButton.addEventListener("click", () => {
   location.href = "/lobby/";
+});
+
+let helpVisible = false;
+
+helpButton.addEventListener("click", () => {
+  helpVisible = !helpVisible;
+  helpDiv.style.top = helpVisible ? "50%" : "-50%";
+});
+
+closeHelpButton.addEventListener("click", () => {
+  helpVisible = false;
+  helpDiv.style.top = "-50%";
 });

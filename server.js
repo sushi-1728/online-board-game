@@ -193,6 +193,7 @@ const messageHandlers = new Map([
   ["create_room", handleCreateRoom],
   ["join_room", handleJoinRoom],
   ["place", handlePlace],
+  ["move", handleMove],
 ]);
 
 function handleError(socket, message) {
@@ -238,6 +239,22 @@ function handlePlace(socket, message) {
     socket.player,
     message.x,
     message.y,
+  );
+
+  if (success) broadcastState(room);
+}
+
+function handleMove(socket, message) {
+  const room = socket.room;
+  
+  if (!room) return;
+
+  const success = room.game.move(
+    socket.player,
+    message.fromX,
+    message.fromY,
+    message.toX,
+    message.toY,
   );
 
   if (success) broadcastState(room);

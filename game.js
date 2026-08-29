@@ -5,16 +5,14 @@ class Game {
         [0, 0, 0],
         [0, 0, 0],
     ];
-
-    this.turn = 1;
-
-    this.winner = null;
-
     this.winningCell = [
         [0, 0, 0],
         [0, 0, 0],
         [0, 0, 0],
     ];
+    this.turn = 1;
+    this.winner = null;
+    this.placeCount = { 1: 0, 2: 0 };
   }
 
   getState() {
@@ -23,38 +21,63 @@ class Game {
       turn: this.turn,
       winner: this.winner,
       winningCell: this.winningCell,
+      placeCount: this.placeCount,
     }
+  }
+
+  isValidPosition(x, y) {
+    return (
+         Number.isInteger(x)
+      && Number.isInteger(y)
+      && x >= 0
+      && x < 3
+      && y >= 0
+      && y < 3
+    )
   }
 
   // 駒の配置
   place(player, x, y) {
-
-    // ターン確認
-    if (this.turn !== player) return false;
-
-    // 座標の確認
-    if ( !Number.isInteger(x)
-      || !Number.isInteger(y)
-      || x < 0
-      || x >= 3
-      || y < 0
-      || y >= 3
-    ) return false;
-
-    // マスが空いているか確認
-    if (this.board[y][x] !== 0) return false;
+    if (this.turn !== player)         return false;
+    if (!this.isValidPosition(x, y))  return false;
+    if (this.board[y][x] !== 0)       return false;
+    if (this.placeCount[player] >= 3) return false;
 
     // 駒を置く
     this.board[y][x] = player;
+
+    // プレイヤーごとの配置回数を更新
+    this.placeCount[player]++;
 
     // 勝敗判定
     this.checkWinner();
 
     if (this.winner !== null) {
       this.turn = null;
-    } else if (this.isBoardFull()) {
+    } else {
+      this.turn = this.turn === 1 ? 2 : 1;
+    }
+
+    return true;
+  }
+
+  // 駒の移動
+  move(player, fromX, fromY, toX, toY) {
+    if (this.turn !== player)                return false;
+    if (!this.isValidPosition(fromX, fromY)) return false;
+    if (!this.isValidPosition(toX, toY))     return false;
+    if (this.board[toY][toX] !== 0)          return false;
+    if (this.board[fromY][fromX] !== player) return false;
+
+    // 駒を移動
+    this.board[toY][toX] = player;
+    this.board[fromY][fromX] = 0;
+
+    // 勝敗判定
+    this.checkWinner();
+
+    if (this.winner !== null) {
       this.turn = null;
-      this.winner = null;
     } else {
       this.turn = this.turn === 1 ? 2 : 1;
     }

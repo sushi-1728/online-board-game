@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/game/style.css">
-    <title>○×ゲーム - ゲーム</title>
+    <title>動的○×ゲーム - ゲーム</title>
   </head>
   
   <body>
     <div id="mainDiv">
-      <h1>○×ゲーム</h1>
+      <button id="help" title="遊び方">?</button>
+
+      <h1>動的○×ゲーム</h1>
 
       <hr>
 
@@ -21,7 +23,29 @@
 
       <div id="board"></div>
       
-      <button id="back">←ロビーに<br>戻る</button>
+      <hr>
+      
+      <button id="back">←ロビーに戻る</button>
+    </div>
+
+    <div id="helpDiv">
+      <button id="closeHelp" title="閉じる">×</button>
+
+      <h1>遊び方</h1>
+
+      <hr>
+      
+      <p>このゲームは、2人で行う○×ゲームです。</p>
+
+      <p>縦・横・斜めのいずれかで3つ並べたプレイヤーが勝利します。</p>
+
+      <p>各プレイヤーは、最大3つの駒を盤面に配置できます。</p>
+
+      <p>自分のターンが来たら、空いているマスをクリックして駒を置きます。</p>
+
+      <p>3つの駒を置いた後は、既に置かれた自分の駒をクリックして移動させることができます。</p>
+
+      <br>
     </div>
     
     <script src="/common/network.js"></script>

@@ -8,6 +8,7 @@ const statusDisplay = document.getElementById("status");
 const roomDisplay = document.getElementById("room");
 const turnDisplay = document.getElementById("turn");
 const board = document.getElementById("board");
+const backButton = document.getElementById("back");
 
 // プレイヤー番号
 let myPlayer = null;
@@ -113,3 +114,7 @@ function updateBoard(state) {
     }
   }
 }
+
+backButton.addEventListener("click", () => {
+  location.href = "/lobby/";
+});

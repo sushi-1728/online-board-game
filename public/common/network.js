@@ -38,7 +38,7 @@ function handleMessage(message) {
   if (handler) {
     handler(message);
   } else {
-    sendError("不明なメッセージのタイプです");
+    sendError(`${message.type}は不明なメッセージのタイプです`);
   }
 }
 
@@ -53,4 +53,8 @@ function sendMessage(type, data = {}) {
   } else {
     console.error("WebSocketが接続されていません");
   }
+}
+
+function sendError(message) {
+  sendMessage("error", { message });
 }

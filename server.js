@@ -163,12 +163,7 @@ function createRoom() {
 
 function joinRoom(room, socket) {
   const player = room.addPlayer(socket);
-  console.log(
-    "addPlayer:",
-    player,
-    "players:",
-    room.players.size
-  );
+  
   if (player === null) return false;
 
   socket.room = room;
@@ -188,18 +183,23 @@ function handleMessage(socket, message) {
   if (handler) {
     handler(socket, message);
   } else {
-    sendError(socket, "不明なメッセージのタイプです");
+    sendError(socket, `${message.type}は不明なメッセージのタイプです`);
   }
 }
 
 // メッセージの種類ごとのハンドラ
 const messageHandlers = new Map([
+  ["error", handleError],
   ["create_room", handleCreateRoom],
   ["join_room", handleJoinRoom],
   ["place", handlePlace],
 ]);
 
-// 部屋の作成
+function handleError(socket, message) {
+  console.error("Error:", message.message);
+  sendError(socket, `サーバーエラー: ${message.message}`);
+}
+
 function handleCreateRoom(socket, message) {
   const room = createRoom();
 
@@ -208,7 +208,6 @@ function handleCreateRoom(socket, message) {
   broadcastState(room);
 }
 
-// 部屋への参加
 function handleJoinRoom(socket, message) {
   const room = rooms.get(message.roomId);
 
@@ -230,7 +229,6 @@ function handleJoinRoom(socket, message) {
   broadcastState(room);
 }
 
-// 駒の配置
 function handlePlace(socket, message) {
   const room = socket.room;
   

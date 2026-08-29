@@ -13,7 +13,6 @@ const roomIdInput = document.getElementById("roomId");
 const messageHandlers = new Map([
   ["connected", handleConnected],
   ["error", handleError],
-  ["room_created", handleRoomCreated],
   ["room_joined", handleRoomJoined],
 ]);
 
@@ -22,11 +21,8 @@ function handleConnected() {
 }
 
 function handleError(message) {
+  console.error("Error:", message.message);
   statusDisplay.textContent = message.message;
-}
-
-function handleRoomCreated(message) {
-  location.href = `/game/?room=${message.roomId}`;
 }
 
 function handleRoomJoined(message) {

@@ -19,11 +19,12 @@ let myPlayer = null;
 const messageHandlers = new Map([
   ["connected", handleConnected],
   ["error", handleError],
+  ["room_created", handleRoomCreated],
   ["room_joined", handleRoomJoined],
   ["state", handleState],
 ]);
 
-function handleConnected(message) {
+function handleConnected() {
   statusDisplay.textContent = "サーバーに接続しました";
 
   const action = params.get("action");
@@ -31,6 +32,7 @@ function handleConnected(message) {
 
   if (action === "create") {
     sendMessage("create_room");
+    statusDisplay.textContent = "部屋を作成中...";
   } else if (roomId) {
     sendMessage("join_room", { roomId });
   } else {
@@ -40,7 +42,12 @@ function handleConnected(message) {
 }
 
 function handleError(message) {
+  console.error("Error:", message.message);
   statusDisplay.textContent = message.message;
+}
+
+function handleRoomCreated(message) {
+  location.href = `/game/?room=${message.roomId}`;
 }
 
 function handleRoomJoined(message) {

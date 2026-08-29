@@ -109,9 +109,15 @@ function updateBoard(state) {
               sendMessage("place", { x, y });
             }
           } else if (value === myPlayer) {
-            if (selectedCell && selectedCell.x === x && selectedCell.y === y) {
-              selectedCell = null;
-              cell.classList.remove("selected");
+            if (selectedCell) {
+              document.querySelector(".cell.selected").classList.remove("selected");
+              
+              if (selectedCell.x === x && selectedCell.y === y) {
+                selectedCell = null;
+              } else {
+                selectedCell = { x, y };
+                cell.classList.add("selected");
+              }
             } else {
               selectedCell = { x, y };
               cell.classList.add("selected");
